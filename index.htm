@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLATON GAMES - Final</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;900&display=swap');
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 5s ease-in-out;
+        }
+
+        /* Початковий напис */
+        #welcome-text {
+            font-size: 5rem;
+            font-weight: 900;
+            color: #1a1a1a;
+            text-transform: uppercase;
+            letter-spacing: 10px;
+            text-align: center;
+            z-index: 10;
+            transition: opacity 2s ease;
+        }
+
+        /* Контейнер для титрів */
+        #credits-container {
+            position: absolute;
+            top: 100%;
+            width: 100%;
+            text-align: center;
+            color: white;
+            display: none;
+            flex-direction: column;
+            gap: 50px;
+            animation: scroll-up 25s linear forwards;
+        }
+
+        @keyframes scroll-up {
+            0% { top: 100%; }
+            100% { top: -150%; }
+        }
+
+        .credit-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .credit-text {
+            font-size: 1.8rem;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            color: #e0e0e0;
+        }
+
+        .final-jerk {
+            font-size: 2rem;
+            color: #ff4d4d;
+            margin-top: 100px;
+        }
+
+        /* Відео */
+        #end-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+            z-index: 100;
+        }
+
+        /* Ефект затемнення */
+        .dark-mode {
+            background-color: #000000 !important;
+        }
+
+        .fade-out {
+            opacity: 0;
+        }
+    </style>
+</head>
+<body onclick="handleTap()">
+
+    <h1 id="welcome-text">Сайт повернуто!</h1>
+
+    <div id="credits-container">
+        <div class="credit-title">Ви найкращий гравець!</div>
+        
+        <div class="credit-text">
+            Дякуємо вам за те, що пройшли цей шлях разом з нами.<br>
+            Кожна ваша секунда у грі — це наша спільна історія.<br><br>
+            PLATON GAMES висловлює щиру подяку за вашу вірність,<br>
+            за ваші зусилля та нескінченний драйв.<br><br>
+            Це було неймовірно. Ви — легенда цього сайту.<br>
+            Без вас цей проект не був би таким яскравим.<br><br>
+            Дякуємо за те, що грали в PLATON GAMES!
+        </div>
+
+        <div class="credit-title final-jerk">
+            Ти той хто задовбав усіх тапати 20 разів!
+        </div>
+    </div>
+
+    <video id="end-video" preload="auto">
+        <source src="End.mp4" type="video/mp4">
+        Ваш браузер не підтримує відео.
+    </video>
+
+    <script>
+        let tapCount = 0;
+        let creditsFinished = false;
+        const welcomeText = document.getElementById('welcome-text');
+        const creditsContainer = document.getElementById('credits-container');
+        const video = document.getElementById('end-video');
+
+        // Етап 1: Початок (Затемнення через 3 секунди)
+        setTimeout(() => {
+            document.body.classList.add('dark-mode');
+            welcomeText.style.color = 'white';
+            
+            // Через ще 2 секунди прибираємо напис і пускаємо титри
+            setTimeout(() => {
+                welcomeText.classList.add('fade-out');
+                setTimeout(() => {
+                    welcomeText.style.display = 'none';
+                    startCredits();
+                }, 2000);
+            }, 3000);
+        }, 3000);
+
+        function startCredits() {
+            creditsContainer.style.display = 'flex';
+            
+            // Визначаємо момент закінчення титрів (тривалість анімації 25с)
+            setTimeout(() => {
+                creditsFinished = true;
+                console.log("Тепер можна тапати!");
+            }, 25000);
+        }
+
+        function handleTap() {
+            if (creditsFinished) {
+                tapCount++;
+                console.log("Тапів: " + tapCount);
+
+                if (tapCount >= 20) {
+                    playEndVideo();
+                }
+            }
+        }
+
+        function playEndVideo() {
+            creditsContainer.style.display = 'none';
+            video.style.display = 'block';
+            video.play();
+
+            // Коли відео закінчується, воно має зависнути на останньому кадрі
+            video.onended = function() {
+                video.pause();
+                video.currentTime = video.duration - 0.01; // Зависає на мілісекунду до кінця
+            };
+        }
+    </script>
+</body>
+</html>
