@@ -117,13 +117,16 @@
     </div>
 
     <video id="end-video" preload="auto">
-        <source src="End.mp4" type="video/mp4">
+        <source id="video-source" src="End.mp4" type="video/mp4">
         Ваш браузер не підтримує відео.
     </video>
 
     <script>
         let tapCount = 0;
         let creditsFinished = false;
+        let isEndVideoFinished = false; // Статус завершення першого відео
+        let isGoVideoPlaying = false;   // Статус програвання другого відео
+        
         const welcomeText = document.getElementById('welcome-text');
         const creditsContainer = document.getElementById('credits-container');
         const video = document.getElementById('end-video');
@@ -154,13 +157,18 @@
         }
 
         function handleTap() {
-            if (creditsFinished) {
+            // Якщо титри закінчились, але відео ще не почалось - рахуємо тапи
+            if (creditsFinished && !isEndVideoFinished && !isGoVideoPlaying) {
                 tapCount++;
                 console.log("Тапів: " + tapCount);
 
                 if (tapCount >= 20) {
                     playEndVideo();
                 }
+            } 
+            // Якщо перше відео закінчилось - запускаємо GO.mp4
+            else if (isEndVideoFinished && !isGoVideoPlaying) {
+                playGoVideo();
             }
         }
 
@@ -169,10 +177,23 @@
             video.style.display = 'block';
             video.play();
 
-            // Коли відео закінчується, воно має зависнути на останньому кадрі
+            // Коли відео End закінчується
             video.onended = function() {
                 video.pause();
-                video.currentTime = video.duration - 0.01; // Зависає на мілісекунду до кінця
+                isEndVideoFinished = true; // Тепер чекаємо наступного кліку
+                console.log("Відео End закінчилось. Натисніть для продовження.");
+            };
+        }
+
+        function playGoVideo() {
+            isGoVideoPlaying = true;
+            video.src = "GO.mp4"; // Змінюємо джерело на друге відео
+            video.load();
+            video.play();
+
+            // Коли відео GO закінчується - перекидаємо на сайт
+            video.onended = function() {
+                window.location.href = "https://platon-lab.github.io/Beach-2/";
             };
         }
     </script>
